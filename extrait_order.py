@@ -6,6 +6,9 @@ import os    # pour lire les variables d'environnement (nos clés)
 from azure.ai.documentintelligence import DocumentIntelligenceClient
 from azure.ai.documentintelligence.models import DocumentContentFormat
 from azure.core.credentials import AzureKeyCredential
+from pydantic import ValidationError    # Erreur levée si les données ne respectent pas le schéma défini
+from schemas import PurchaseOrder    # Le schéma principal représentant le bon de commande
+
 
 from dotenv import load_dotenv  # pour charger le fichier .env
 from openai import OpenAI       # client compatible OpenAI, utilisé ici pour Groq
@@ -62,11 +65,29 @@ def llm_extract(markdown):
 
 
 # --- Programme principal ---
-# 1. OCR : le PDF devient du texte Markdown
-markdown = ocr_pdf("samples/bc_atelier_durand.pdf")
+import sys
 
-# 2. LLM : le Markdown devient un dictionnaire structuré
+# Le chemin du PDF est passé en argument : python extrait_order.py samples/xxx.pdf
+pdf_path = sys.argv[1]
+
+markdown = ocr_pdf(pdf_path)
 data = llm_extract(markdown)
 
-# 3. Affichage lisible : indentation de 2 espaces, accents conservés (ensure_ascii=False)
-print(json.dumps(data, indent=2, ensure_ascii=False))
+try:
+    # Validation : Pydantic vérifie les types, les champs obligatoires et les valeurs
+    order = PurchaseOrder.model_validate(data)
+except ValidationError as e:
+    print("❌ Le JSON renvoyé par le modèle n'est pas valide :")
+    print(e)
+    sys.exit(1)
+
+print(order.model_dump_json(indent=2))
+
+# Contrôles métier : on ne rejette pas la commande, on la signale pour vérification humaine
+warnings = order.check_amounts()
+if warnings:
+    print("\n❌ Montants non cohérents, À vérifier par un humain :")
+    for w in warnings:
+        print("  -", w)
+else:
+    print("\n✅ Montants cohérents")
