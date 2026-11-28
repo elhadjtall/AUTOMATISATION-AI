@@ -7,7 +7,7 @@ from azure.ai.documentintelligence import DocumentIntelligenceClient
 from azure.ai.documentintelligence.models import DocumentContentFormat
 from azure.core.credentials import AzureKeyCredential
 from pydantic import ValidationError    # Erreur levée si les données ne respectent pas le schéma défini
-from schemas import PurchaseOrder    # Le schéma principal représentant le bon de commande
+from app.schemas import PurchaseOrder    # Le schéma principal représentant le bon de commande
 
 
 from dotenv import load_dotenv  # pour charger le fichier .env
