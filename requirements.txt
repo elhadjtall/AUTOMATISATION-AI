@@ -2,3 +2,6 @@ azure-ai-documentintelligence
 openai
 pydantic
 python-dotenv
+fastapi
+uvicorn
+python-multipart
