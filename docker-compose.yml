@@ -1,7 +1,20 @@
 services:
+
+  api:
+    build: .
+    container_name: orderflow_api
+    ports:
+      - "8000:8000"
+    environment:
+      - AZURE_DOCINTEL_ENDPOINT=${AZURE_DOCINTEL_ENDPOINT}
+      - AZURE_DOCINTEL_KEY=${AZURE_DOCINTEL_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+    restart: unless-stopped
+
   ollama:
     image: ollama/ollama:latest
     container_name: ollama
+    profiles: ["local-llm"]
     ports:
       - "11434:11434"
     environment:
