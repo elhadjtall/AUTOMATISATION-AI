@@ -10,6 +10,7 @@ class OrderLine(BaseModel):
     reference: Optional[str] = None          # Optional : le champ peut être absent (None)
     description: str                         # obligatoire : pas de ligne sans désignation
     quantity: float = Field(gt=0)            # gt=0 : la quantité doit être supérieure à 0
+    unit: Optional[str] = None               # unité : "m²", "m", "pièce", "kg"... ou None si absente
     unit_price: Optional[float] = Field(default=None, ge=0)  # ge=0 : pas de prix négatif
     line_total: Optional[float] = Field(default=None, ge=0)
 
@@ -22,7 +23,7 @@ class PurchaseOrder(BaseModel):
     order_date: Optional[date] = None        # Pydantic convertit "2026-11-18" en vraie date
     requested_delivery_date: Optional[date] = None
     lines: list[OrderLine] = Field(min_length=1)  # au moins une ligne
-    total_excl_tax: Optional[float] = Field(default=None, ge=0)
+    total_excl_tax: Optional[float] = Field(default=None, ge=0)         # gt=0 : la quantité doit être supérieure à 0             # unité : "m²", "m", "pièce", "kg"... ou None si absente
 
     def check_amounts(self):
         """Contrôles métier : renvoie la liste des incohérences détectées."""

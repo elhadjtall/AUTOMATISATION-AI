@@ -24,7 +24,7 @@ Réponds UNIQUEMENT avec un objet JSON valide, avec ces clés :
 - order_number
 - order_date : format YYYY-MM-DD, ou null
 - requested_delivery_date : format YYYY-MM-DD, ou null
-- lines : liste d'objets avec reference, description, quantity, unit_price, line_total
+- lines : liste d'objets avec reference, description, quantity, unit (unité telle qu'écrite : m², m, pièce... ou null), unit_price, line_total
 - total_excl_tax : total HT
 Règles : n'invente rien (null si absent), nombres avec un point décimal, sans symbole €."""
 
